@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "author": "Leon Dawson",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-h2-devkitm-1",
+      "id": "esp",
+      "top": -16.97,
+      "left": -5.1,
+      "attrs": { "builder": "esp-idf" }
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd1",
+      "top": 227.2,
+      "left": -71.2,
+      "attrs": { "pins": "i2c" }
+    },
+    { "type": "chip-heart-rate-reader", "id": "chip1", "top": 39.42, "left": 177.6, "attrs": {} }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "esp:14", "lcd1:SDA", "green", [ "h-153.6", "v211.2" ] ],
+    [ "esp:4", "lcd1:SCL", "green", [ "h-124.8", "v201.6" ] ],
+    [ "esp:3V3", "lcd1:VCC", "green", [ "v0", "h-240", "v259.2" ] ],
+    [ "esp:GND.1", "lcd1:GND", "black", [ "h-172.8", "v115.2" ] ],
+    [ "esp:GND.6", "chip1:GND", "black", [ "h65.72", "v48" ] ],
+    [ "esp:3V3", "chip1:VCC", "green", [ "v-38.4", "h144", "v67.2" ] ],
+    [ "esp:10", "chip1:OUT", "green", [ "h75.32", "v-9.6", "h153.6", "v19.2" ] ],
+    [ "esp:11", "chip1:IN", "green", [ "h46.52", "v28.8", "h172.8", "v-19.2" ] ]
+  ],
+  "dependencies": {}
+}

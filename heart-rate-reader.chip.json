@@ -1,0 +1,11 @@
+{
+  "name": "heart-rate-reader",
+  "author": "Leon Dawson",
+  "pins": [
+    "VCC",
+    "GND",
+    "IN",
+    "OUT"
+  ],
+  "controls": []
+}
