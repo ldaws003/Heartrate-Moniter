@@ -9,12 +9,29 @@
 #include "driver/gpio.h"
 #include "sdkconfig.h"
 
+// read only
 extern const char *TAG;
+const char *STABLE = "Stable";
+const char *WARNING = "Warning";
+const char *DANGER = "Danger!!!";
+
+// semaphore for manipulating state
+SemaphoreHandle_t xSemaphore;
+
+// to be written/read from 
+volatile short state = 0;
 
 void vWriteToLCDTask(void * pvParameters);
 void vHeartMonitorReader(void * pvParameters);
 
 void app_main() {
+
+  xSemaphore = xSemaphoreCreateMutex();
+  if (xSemaphore == NULL) {
+      ESP_LOGE(TAG, "Failed to create mutex");
+      // Handle error
+  }
+
   // task creation
   ESP_LOGI(TAG, "Starting LCD I2C example");
     
@@ -41,52 +58,73 @@ void app_main() {
                   &xLCDHandle );      /* Used to pass out the created task's handle. */
 
   /* Create the HeartRateReading task, storing the handle. */
-  // xHRReturned = xTaskCreate(
-  //                 vHeartMonitorReader,       /* Function that implements the task. */
-  //                 "ReadHeartRateMonitor",          /* Text name for the task. */
-  //                 12,      /* Stack size in words, not bytes. */
-  //                 ( void * ) 1,    /* Parameter passed into the task. */
-  //                 3,/* Priority at which the task is created. */
-  //                 &xHRHandle );      /* Used to pass out the created task's handle. */
+  xHRReturned = xTaskCreate(
+                  vHeartMonitorReader,       /* Function that implements the task. */
+                  "ReadHeartRateMonitor",          /* Text name for the task. */
+                  3072,      /* Stack size in words, not bytes. */
+                  ( void * ) 1,    /* Parameter passed into the task. */
+                  3,/* Priority at which the task is created. */
+                  &xHRHandle );      /* Used to pass out the created task's handle. */
 }
 
 // TODO: finish this task, have it read from a variable that is volatile 
 // writing to LCD
 void vWriteToLCDTask(void * pvParameters){
-  int counter = 0;
     char buffer[32];
     
     while (1) {
+        char *message = STABLE;
+
         // Clear display
         lcd_clear();
         
         // First line
         lcd_set_cursor(0, 0);
-        lcd_print_string("ESP32 LCD Demo");
+        lcd_print_string("Status");
         
-        // Second line with counter
+        // Second line 
         lcd_set_cursor(1, 0);
-        snprintf(buffer, sizeof(buffer), "Count: %d", counter);
+
+        switch(state){
+          case 0:
+          message = STABLE;
+          break;
+          case 1:
+          message = WARNING;
+          break;
+          case 2:
+          message = DANGER;
+          break;
+          default:
+          message = STABLE;
+          break;
+        }
+
+        snprintf(buffer, sizeof(buffer), "%s", message);
+
         lcd_print_string(buffer);
         
-        counter++;
-        vTaskDelay(pdMS_TO_TICKS(2000));
-        
-        // Show different messages
-        if (counter % 5 == 0) {
-            lcd_clear();
-            lcd_set_cursor(0, 0);
-            lcd_print_string("All is Good!");
-            lcd_set_cursor(1, 0);
-            lcd_print_string("ESP-IDF & LCD");
-            vTaskDelay(pdMS_TO_TICKS(2000));
-        }
+        vTaskDelay(pdMS_TO_TICKS(2000));        
     }
 }
 
 // monitoring heart-rate-reader
 void vHeartMonitorReader(void * pvParameters){
+
   while(1){
     // monitor heart rate readings
+    if (xSemaphoreTake(xSemaphore, portMAX_DELAY) == pdTRUE) {
+            
+            /* --- CRITICAL SECTION START --- */
+            // Safely read, modify, and write to the shared variable
+            state = (state + 1) % 3;
+            /* --- CRITICAL SECTION END ----- */
+            
+            // 4. Always give the mutex back when finished
+            xSemaphoreGive(xSemaphore);
+    }
+
+     vTaskDelay(pdMS_TO_TICKS(2000)); 
+    
   }
 }

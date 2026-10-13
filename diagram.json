@@ -27,8 +27,8 @@
     [ "esp:GND.1", "lcd1:GND", "black", [ "h-172.8", "v115.2" ] ],
     [ "esp:GND.6", "chip1:GND", "black", [ "h65.72", "v48" ] ],
     [ "esp:3V3", "chip1:VCC", "green", [ "v-38.4", "h144", "v67.2" ] ],
-    [ "esp:10", "chip1:OUT", "green", [ "h75.32", "v-9.6", "h153.6", "v19.2" ] ],
-    [ "esp:11", "chip1:IN", "green", [ "h46.52", "v28.8", "h172.8", "v-19.2" ] ],
+    [ "esp:10", "chip1:SCL", "green", [ "h27.32", "v57.6", "h67.2" ] ],
+    [ "esp:11", "chip1:SDA", "green", [ "h46.52", "v28.8", "h28.8", "v-9.6" ] ],
     [ "esp:5V", "lcd1:VCC", "red", [ "h-201.6", "v124.8" ] ]
   ],
   "dependencies": {}

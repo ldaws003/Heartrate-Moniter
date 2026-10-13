@@ -4,8 +4,12 @@
   "pins": [
     "VCC",
     "GND",
-    "IN",
-    "OUT"
+    "SDA",
+    "SCL",
+    "",
+    "",
+    "",
+    ""
   ],
   "controls": []
 }
