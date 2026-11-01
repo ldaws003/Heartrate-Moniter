@@ -108,6 +108,8 @@ void vWriteToLCDTask(void * pvParameters){
     }
 }
 
+// TODO: instead of polling have interrupt instead
+
 // monitoring heart-rate-reader
 void vHeartMonitorReader(void * pvParameters){
 

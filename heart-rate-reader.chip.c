@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <time.h>
 
-const int ADDRESS = 0;
+const int ADDRESS = 0x22;
 
 typedef struct {
   pin_t pin_int;
