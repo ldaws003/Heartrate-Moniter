@@ -1,7 +1,6 @@
 #include "wokwi-api.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 
 const int ADDRESS = 0x22;
 
@@ -19,10 +18,11 @@ static void on_i2c_disconnect(void *user_data);
 const int MIN = 60;
 const int MAX = 100;
 
-srand(time(NULL));
+
 
 void chip_init() {
   chip_state_t *chip = malloc(sizeof(chip_state_t));
+  srand((unsigned int)get_sim_nanos()); 
 
   chip->pin_int = pin_init("SDA", OUTPUT);
   chip->reading = (rand() % (MAX - MIN + 1)) + MIN;
