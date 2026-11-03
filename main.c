@@ -3,23 +3,35 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "lcd.h"
+#include "hrr.h"
 #include "driver/i2c.h"
 #include "esp_err.h"
 #include "esp_log.h"
 #include "driver/gpio.h"
 #include "sdkconfig.h"
 
+// getting range
+extern const int HEART_RATE_MIN;
+extern const int HEART_RATE_MAX;
+
 // read only
 extern const char *TAG;
-const char *STABLE = "Stable";
-const char *WARNING = "Warning";
-const char *DANGER = "Danger!!!";
+extern const char *HRRTAG;
+
+/*TODO: Make these consts*/
+char *STABLE = "Stable";
+char *WARNING = "Warning";
+char *DANGER = "Danger!!!";
 
 // semaphore for manipulating state
 SemaphoreHandle_t xSemaphore;
 
 // to be written/read from 
 volatile short state = 0;
+
+// heart rate 
+uint8_t HEART_RATE = 70;
+char HEART_RATE_READING[10];
 
 void vWriteToLCDTask(void * pvParameters);
 void vHeartMonitorReader(void * pvParameters);
@@ -37,7 +49,10 @@ void app_main() {
     
   // Initialize I2C
   ESP_ERROR_CHECK(i2c_master_init());
-  ESP_LOGI(TAG, "I2C initialized successfully");
+  ESP_LOGI(TAG, "I2C port 0 initialized successfully");
+
+  ESP_ERROR_CHECK(i2c_master_bus_config_port2());
+  ESP_LOGI(HRRTAG, "I2C port 1 initialized successfully");
   
   // Initialize LCD
   ESP_ERROR_CHECK(lcd_init());
@@ -100,6 +115,11 @@ void vWriteToLCDTask(void * pvParameters){
           break;
         }
 
+        /*remove after testing*/
+        snprintf(HEART_RATE_READING, sizeof(HEART_RATE_READING), "%d", HEART_RATE);
+        message = HEART_RATE_READING;
+        /*remove above*/
+
         snprintf(buffer, sizeof(buffer), "%s", message);
 
         lcd_print_string(buffer);
@@ -109,7 +129,7 @@ void vWriteToLCDTask(void * pvParameters){
 }
 
 // TODO: instead of polling have interrupt instead
-
+// TODO: read from the custom chip
 // monitoring heart-rate-reader
 void vHeartMonitorReader(void * pvParameters){
 
@@ -119,7 +139,10 @@ void vHeartMonitorReader(void * pvParameters){
             
             /* --- CRITICAL SECTION START --- */
             // Safely read, modify, and write to the shared variable
-            state = (state + 1) % 3;
+            // state = (state + 1) % 3;
+            uint8_t heart_rate = get_hrr_value();
+            HEART_RATE = heart_rate;
+            
             /* --- CRITICAL SECTION END ----- */
             
             // 4. Always give the mutex back when finished

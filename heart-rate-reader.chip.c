@@ -15,8 +15,8 @@ static uint8_t on_i2c_read(void *user_data);
 static bool on_i2c_write(void *user_data, uint8_t data);
 static void on_i2c_disconnect(void *user_data);
 
-const int MIN = 60;
-const int MAX = 100;
+const int HEART_RATE_MIN = 60;
+const int HEART_RATE_MAX = 100;
 
 
 
@@ -25,7 +25,7 @@ void chip_init() {
   srand((unsigned int)get_sim_nanos()); 
 
   chip->pin_int = pin_init("SDA", OUTPUT);
-  chip->reading = (rand() % (MAX - MIN + 1)) + MIN;
+  chip->reading = (rand() % (HEART_RATE_MAX - HEART_RATE_MIN + 1)) + HEART_RATE_MIN;
 
   const i2c_config_t i2c_config = {
     .user_data = chip,
@@ -52,7 +52,7 @@ bool on_i2c_connect(void *user_data, uint32_t address, bool connect) {
 
 uint8_t on_i2c_read(void *user_data) {
   chip_state_t *chip = user_data;
-  chip->reading = (rand() % (MAX - MIN + 1)) + MIN;
+  chip->reading = (rand() % (HEART_RATE_MAX - HEART_RATE_MIN + 1)) + HEART_RATE_MIN;
   pin_write(chip->pin_int, LOW);
   pin_mode(chip->pin_int, OUTPUT);
   return chip->reading;
