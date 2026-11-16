@@ -2,6 +2,7 @@
 #include <string.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/semphr.h"
 #include "lcd.h"
 #include "hrr.h"
 #include "driver/i2c.h"
@@ -12,7 +13,7 @@
 
 // getting range
 extern const int HEART_RATE_MIN;
-extern const int HEART_RATE_MAX;
+extern const int HEART_RATE_MAX; 
 
 // read only
 extern const char *TAG;
@@ -30,7 +31,7 @@ SemaphoreHandle_t xSemaphore;
 volatile short state = 0;
 
 // heart rate 
-uint8_t HEART_RATE = 70;
+uint8_t HEART_RATE = 70; // initial number as to not set off warning
 char HEART_RATE_READING[10];
 
 void vWriteToLCDTask(void * pvParameters);
@@ -82,12 +83,16 @@ void app_main() {
                   &xHRHandle );      /* Used to pass out the created task's handle. */
 }
 
-// TODO: finish this task, have it read from a variable that is volatile 
-// writing to LCD
+// TODO: change prinout to fit this format
+/*
+Status: STATUS
+HR: NUM
+*/
 void vWriteToLCDTask(void * pvParameters){
     char buffer[32];
     
     while (1) {
+      if (xSemaphoreTake(xSemaphore, portMAX_DELAY) == pdTRUE) {
         char *message = STABLE;
 
         // Clear display
@@ -95,7 +100,7 @@ void vWriteToLCDTask(void * pvParameters){
         
         // First line
         lcd_set_cursor(0, 0);
-        lcd_print_string("Status");
+        lcd_print_string("Heart Rate:");
         
         // Second line 
         lcd_set_cursor(1, 0);
@@ -123,14 +128,13 @@ void vWriteToLCDTask(void * pvParameters){
         snprintf(buffer, sizeof(buffer), "%s", message);
 
         lcd_print_string(buffer);
+        xSemaphoreGive(xSemaphore);
+        }
         
         vTaskDelay(pdMS_TO_TICKS(2000));        
     }
 }
 
-// TODO: instead of polling have interrupt instead
-// TODO: read from the custom chip
-// monitoring heart-rate-reader
 void vHeartMonitorReader(void * pvParameters){
 
   while(1){
