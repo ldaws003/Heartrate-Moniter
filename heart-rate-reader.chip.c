@@ -50,31 +50,14 @@ const uint8_t WARNING_CHIP_HIGH = 2;
 const uint8_t CRITICAL_CHIP_LOW = 3;
 const uint8_t CRITICAL_CHIP_HIGH = 4;
 
-inline uint8_t get_random_in_range(uint8_t max, uint8_t min){
-  return (rand() % (max - min + 1)) + min;
-}
+uint8_t get_random_in_range(uint8_t max, uint8_t min);
 
-uint8_t random_reading(uint8_t state){
-  switch(state){
-    case 0:
-      return get_random_in_range(HEART_RATE_MAX, HEART_RATE_MIN);
-    case 1:
-      return get_random_in_range(HEART_RATE_LOW_MAX_W, HEART_RATE_LOW_MIN_W);
-    case 2:
-      return get_random_in_range(HEART_RATE_HIGH_MAX_W, HEART_RATE_HIGH_MIN_W);
-    case 3:
-      return get_random_in_range(HEART_RATE_LOW_MAX_D, HEART_RATE_LOW_MIN_D);
-    case 4:
-      return get_random_in_range(HEART_RATE_HIGH_MAX_D, HEART_RATE_HIGH_MIN_D);
-    default:
-      return get_random_in_range(HEART_RATE_MAX, HEART_RATE_MIN);
-  }
-}
+uint8_t random_reading(uint8_t state);
 
 void chip_init() {
   chip_state_t *chip = malloc(sizeof(chip_state_t));
   srand((unsigned int)get_sim_nanos());
-  chip->hear_rate_state = STABLE_CHIP;
+  chip->heart_rate_state = STABLE_CHIP;
   chip->number_of_readings = 1;
 
   chip->reading = random_reading(chip->heart_rate_state);
@@ -124,4 +107,25 @@ bool on_i2c_write(void *user_data, uint8_t data) {
 
 void on_i2c_disconnect(void *user_data) {
   // Do nothing
+}
+
+inline uint8_t get_random_in_range(uint8_t max, uint8_t min){
+  return (rand() % (max - min + 1)) + min;
+}
+
+uint8_t random_reading(uint8_t state){
+  switch(state){
+    case 0:
+      return get_random_in_range(HEART_RATE_MAX, HEART_RATE_MIN);
+    case 1:
+      return get_random_in_range(HEART_RATE_LOW_MAX_W, HEART_RATE_LOW_MIN_W);
+    case 2:
+      return get_random_in_range(HEART_RATE_HIGH_MAX_W, HEART_RATE_HIGH_MIN_W);
+    case 3:
+      return get_random_in_range(HEART_RATE_LOW_MAX_D, HEART_RATE_LOW_MIN_D);
+    case 4:
+      return get_random_in_range(HEART_RATE_HIGH_MAX_D, HEART_RATE_HIGH_MIN_D);
+    default:
+      return get_random_in_range(HEART_RATE_MAX, HEART_RATE_MIN);
+  }
 }
