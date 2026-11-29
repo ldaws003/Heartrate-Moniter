@@ -20,6 +20,8 @@ extern const char *TAG;
 extern const char *HRRTAG;
 
 /*TODO: Make these consts*/
+// TODO: take into account physical activity for modifying the ranges
+// These assumes someone is at rest and is above the age of 18
 char *STABLE = "Stable";
 char *WARNING = "Warning";
 char *DANGER = "Danger!!!";
