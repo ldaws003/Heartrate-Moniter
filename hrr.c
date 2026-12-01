@@ -2,8 +2,23 @@
 #include "esp_log.h"
 
 const char *HRRTAG = "HRR_I2C";
-const int HEART_RATE_MIN = 60;
-const int HEART_RATE_MAX = 100;
+const uint8_t HEART_RATE_MIN = 60;
+const uint8_t HEART_RATE_MAX = 100;
+// Low Warning ranges
+const uint8_t HEART_RATE_LOW_MIN_W = 40;
+const uint8_t HEART_RATE_LOW_MAX_W = 60;
+
+// Low Danger ranges
+const uint8_t HEART_RATE_LOW_MIN_D = 0;
+const uint8_t HEART_RATE_LOW_MAX_D = 39;
+
+// High Warning ranges
+const uint8_t HEART_RATE_HIGH_MIN_W = 100;
+const uint8_t HEART_RATE_HIGH_MAX_W = 120;
+
+// High Danger ranges
+const uint8_t HEART_RATE_HIGH_MIN_D = 121;
+const uint8_t HEART_RATE_HIGH_MAX_D = 160;
 
 #define HRR_I2C_NUM         I2C_NUM_0
 #define HRR_I2C_ADDRESS     0x22

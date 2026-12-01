@@ -50,7 +50,7 @@ const uint8_t WARNING_CHIP_HIGH = 2;
 const uint8_t CRITICAL_CHIP_LOW = 3;
 const uint8_t CRITICAL_CHIP_HIGH = 4;
 
-uint8_t get_random_in_range(uint8_t max, uint8_t min);
+static inline uint8_t get_random_in_range(uint8_t max, uint8_t min);
 
 uint8_t random_reading(uint8_t state);
 
@@ -109,7 +109,7 @@ void on_i2c_disconnect(void *user_data) {
   // Do nothing
 }
 
-inline uint8_t get_random_in_range(uint8_t max, uint8_t min){
+static inline uint8_t get_random_in_range(uint8_t max, uint8_t min){
   return (rand() % (max - min + 1)) + min;
 }
 
